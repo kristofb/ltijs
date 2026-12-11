@@ -96,7 +96,14 @@ class Auth {
         if (!kid) throw new Error('KID_NOT_FOUND')
 
         const keysEndpoint = authConfig.key
-        const res = await got.get(keysEndpoint).json()
+        const res = await got.get(keysEndpoint, {
+          timeout: {
+            request: 8000
+          },
+          retry: {
+            limit: 1
+          }
+        }).json()
         const keyset = res.keys
         if (!keyset) throw new Error('KEYSET_NOT_FOUND')
         const jwk = keyset.find(key => {
